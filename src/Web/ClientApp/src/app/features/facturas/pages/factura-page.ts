@@ -24,7 +24,7 @@ import {CreateFacturaCommand} from '../data-acces/factura.model';
         <mat-icon class="text-base h-5 w-5 flex items-center justify-center transform group-hover:-translate-x-0.5 transition-transform">
           arrow_back
         </mat-icon>
-          Cotizaciones
+          Facturas
       </button>
     </div>
 
@@ -40,7 +40,7 @@ import {CreateFacturaCommand} from '../data-acces/factura.model';
       [readOnly]="readOnly()"
       [showDelete]="isEditMode() && !readOnly()"
       [actionsDisabled]="!isHeaderValid()"
-      (cancelar)="onRegresar()"
+      (regresar)="onRegresar()"
       (eliminar)="onEliminar()"
       (vistaPrevia)="onVistaPrevia()"
       (descargarPdf)="onDescargarPdf()"
@@ -56,7 +56,7 @@ export class FacturaPage {
   readonly status = signal<'pendiente' | 'parcial' | 'facturada'>('pendiente');
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly cotizacionApi = inject(FacturaApi);
+  private readonly facturaApi = inject(FacturaApi);
   private readonly snackbar = inject(SnackbarService);
   private readonly dialog = inject(MatDialog);
   private readonly auth = inject(AuthFacade);
@@ -68,7 +68,7 @@ export class FacturaPage {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     if (Number.isInteger(id) && id > 0) {
       this.currentId.set(id);
-      this.loadCotizacion(id);
+      this.loadFactura(id);
     }
   }
 
@@ -77,7 +77,7 @@ export class FacturaPage {
   }
 
   onRegresar() {
-    this.router.navigate(['/cotizaciones']);
+    this.router.navigate(['/facturas']);
   }
 
   isHeaderValid(): boolean {
@@ -95,27 +95,34 @@ export class FacturaPage {
     if (!header.isValid() || !detail.isValid()) {
       header.markAsTouched();
       detail.markAsTouched();
-      this.snackbar.error('Revisa los datos de la cotización antes de guardar');
+      this.snackbar.error('Revisa los datos de la factura antes de guardar');
       return;
     }
 
     const command = this.buildCreateCommand();
 
     const request = this.currentId() === null
-      ? this.cotizacionApi.create(command)
-      : this.cotizacionApi.update(this.currentId()!, command);
+      ? this.facturaApi.create(command)
+      : this.facturaApi.update(this.currentId()!, command);
 
     request
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => {
-          this.snackbar.success(this.isEditMode()
-            ? 'Cotización actualizada correctamente'
-            : 'Cotización guardada correctamente');
-          this.router.navigate(['/cotizaciones']);
+        next: id => {
+          const actual = this.currentId();
+          this.snackbar.success(actual !== null
+            ? 'Factura actualizada correctamente'
+            : 'Factura guardada correctamente');
+
+          // Se queda en la página: una nueva pasa a su URL de edición y una existente se recarga.
+          if (actual === null) {
+            this.router.navigate(['/facturas', id], {replaceUrl: true});
+          } else {
+            this.loadFactura(actual);
+          }
         },
         error: () => {
-          this.snackbar.error('No fue posible guardar la cotización');
+          this.snackbar.error('No fue posible guardar la factura');
         }
       });
   }
@@ -123,16 +130,16 @@ export class FacturaPage {
   onEliminar(): void {
     const id = this.currentId();
     if (id === null || this.readOnly()) return;
-    if (!confirm('¿Eliminar esta cotización? Esta acción no se puede deshacer.')) return;
+    if (!confirm('¿Eliminar esta factura? Esta acción no se puede deshacer.')) return;
 
-    this.cotizacionApi.delete(id)
+    this.facturaApi.delete(id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.snackbar.success('Cotización eliminada correctamente');
-          this.router.navigate(['/cotizaciones']);
+          this.snackbar.success('Factura eliminada correctamente');
+          this.router.navigate(['/facturas']);
         },
-        error: () => this.snackbar.error('No se puede eliminar una cotización facturada'),
+        error: () => this.snackbar.error('No fue posible eliminar la factura'),
       });
   }
 
@@ -217,27 +224,27 @@ export class FacturaPage {
     };
   }
 
-  private loadCotizacion(id: number): void {
-    this.cotizacionApi.getById(id)
+  private loadFactura(id: number): void {
+    this.facturaApi.getById(id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: cotizacion => {
-          this.status.set(cotizacion.estado);
-          this.readOnly.set(cotizacion.estado === 'facturada');
-          this.isPersonaMoral.set(cotizacion.isPersonaMoral);
-          this.header()?.setValue(cotizacion);
-          this.detail().setDetallesValue(cotizacion.productos.map(producto => ({
+        next: factura => {
+          this.status.set(factura.estado);
+          this.readOnly.set(factura.estado === 'facturada');
+          this.isPersonaMoral.set(factura.isPersonaMoral);
+          this.header()?.setValue(factura);
+          this.detail().setDetallesValue(factura.productos.map(producto => ({
             ...producto,
             idUnidad: producto.idUnidad,
           })));
 
-          if (cotizacion.estado === 'facturada') {
-            this.snackbar.info('La cotización está facturada y se muestra sólo para consulta');
+          if (factura.estado === 'facturada') {
+            this.snackbar.info('La factura ya no puede modificarse y se muestra sólo para consulta');
           }
         },
         error: () => {
-          this.snackbar.error('No fue posible cargar la cotización');
-          this.router.navigate(['/cotizaciones']);
+          this.snackbar.error('No fue posible cargar la factura');
+          this.router.navigate(['/facturas']);
         }
       });
   }

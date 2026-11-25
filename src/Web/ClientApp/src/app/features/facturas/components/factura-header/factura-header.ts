@@ -77,7 +77,7 @@ export class FacturaHeader implements OnInit {
         }
       },
       error: (error) => {
-        console.error('Error al obtener el folio de cotización:', error);
+        console.error('Error al obtener el folio de factura:', error);
       }
     });
   }

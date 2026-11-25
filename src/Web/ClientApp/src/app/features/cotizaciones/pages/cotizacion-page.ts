@@ -21,11 +21,12 @@ import {AuthFacade} from '../../../core/auth/data-access/state/auth.facade';
   template: `
     <div class="mb-3 flex items-center justify-between gap-3">
       <button type="button" (click)="onRegresar()"
-        class="inline-flex items-center gap-1.5 text-sm font-medium text-on-surface-variant/75 hover:text-primary transition-colors duration-250 bg-transparent border-none p-0 cursor-pointer group">
-        <mat-icon class="text-base h-5 w-5 flex items-center justify-center transform group-hover:-translate-x-0.5 transition-transform">
+              class="inline-flex items-center gap-1.5 text-sm font-medium text-on-surface-variant/75 hover:text-primary transition-colors duration-250 bg-transparent border-none p-0 cursor-pointer group">
+        <mat-icon
+          class="text-base h-5 w-5 flex items-center justify-center transform group-hover:-translate-x-0.5 transition-transform">
           arrow_back
         </mat-icon>
-          Cotizaciones
+        Cotizaciones
       </button>
 
       @if (puedeFacturar()) {
@@ -48,7 +49,7 @@ import {AuthFacade} from '../../../core/auth/data-access/state/auth.facade';
       [readOnly]="readOnly()"
       [showDelete]="isEditMode() && !readOnly()"
       [actionsDisabled]="!isHeaderValid()"
-      (cancelar)="onRegresar()"
+      (regresar)="onRegresar()"
       (eliminar)="onEliminar()"
       (vistaPrevia)="onVistaPrevia()"
       (descargarPdf)="onDescargarPdf()"
@@ -122,11 +123,18 @@ export class CotizacionPage {
     request
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => {
-          this.snackbar.success(this.isEditMode()
+        next: id => {
+          const actual = this.currentId();
+          this.snackbar.success(actual !== null
             ? 'Cotización actualizada correctamente'
             : 'Cotización guardada correctamente');
-          this.router.navigate(['/cotizaciones']);
+
+          // Se queda en la página: una nueva pasa a su URL de edición y una existente se recarga.
+          if (actual === null) {
+            this.router.navigate(['/cotizaciones', id], {replaceUrl: true});
+          } else {
+            this.loadCotizacion(actual);
+          }
         },
         error: () => {
           this.snackbar.error('No fue posible guardar la cotización');

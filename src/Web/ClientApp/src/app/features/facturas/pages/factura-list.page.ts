@@ -99,7 +99,7 @@ export class FacturaListPage {
   onItemAction(event: DocumentoListAction): void {
     switch (event.action) {
       case 'edit':
-        this.router.navigate(['/cotizaciones', event.item.id]);
+        this.router.navigate(['/facturas', event.item.id]);
         break;
       case 'duplicate':
         this.snackbar.info('Esta acción requiere definir las reglas de modificación del documento');
