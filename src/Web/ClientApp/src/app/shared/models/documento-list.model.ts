@@ -59,6 +59,8 @@ export interface DocumentoListConfig {
   searchPlaceholder: string;
   columns: DocumentoColumnConfig[];
   actions: DocumentoActionConfig[];
+  /** Acción que se ejecuta al hacer doble clic sobre la fila (excepto en la columna de acciones). */
+  rowDoubleClickAction?: DocumentoActionId;
 }
 
 export interface DocumentoListAction {

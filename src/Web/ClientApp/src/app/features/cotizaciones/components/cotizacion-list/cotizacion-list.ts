@@ -39,5 +39,6 @@ export class CotizacionList {
       {id: 'preview', label: 'Vista previa', icon: 'visibility'},
       {id: 'delete', label: 'Eliminar', icon: 'delete'},
     ],
+    rowDoubleClickAction: 'edit',
   };
 }
