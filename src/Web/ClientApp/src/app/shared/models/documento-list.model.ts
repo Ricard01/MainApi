@@ -1,6 +1,6 @@
 export type DocumentoColumnType = 'text' | 'number' | 'currency' | 'date' | 'status';
 export type SortDirection = 'asc' | 'desc';
-export type DocumentoStatus = '' | 'pendiente' | 'facturada';
+export type DocumentoStatus = '' | 'pendiente' | 'parcial' | 'facturada';
 
 export interface DocumentoListItem {
   id: number;
@@ -59,6 +59,8 @@ export interface DocumentoListConfig {
   searchPlaceholder: string;
   columns: DocumentoColumnConfig[];
   actions: DocumentoActionConfig[];
+  /** Acción que se ejecuta al hacer doble clic sobre la fila (excepto en la columna de acciones). */
+  rowDoubleClickAction?: DocumentoActionId;
 }
 
 export interface DocumentoListAction {

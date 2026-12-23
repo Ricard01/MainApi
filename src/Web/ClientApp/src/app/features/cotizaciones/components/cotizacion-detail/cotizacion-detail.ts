@@ -14,7 +14,7 @@ export class CotizacionDetail {
   readonly readOnly = input(false);
   readonly showDelete = input(false);
   readonly guardar = output<void>();
-  readonly cancelar = output<void>();
+  readonly regresar = output<void>();
   readonly eliminar = output<void>();
   readonly vistaPrevia = output<void>();
   readonly descargarPdf = output<void>();

@@ -142,6 +142,15 @@ export class DocumentoList {
     this.itemAction.emit({action, item});
   }
 
+  onRowDoubleClick(item: DocumentoListItem): void {
+    const action = this.config().rowDoubleClickAction;
+    if (!action) return;
+
+    // El doble clic selecciona la palabra bajo el cursor; se limpia para que no quede resaltada.
+    window.getSelection()?.removeAllRanges();
+    this.runAction(action, item);
+  }
+
   isActionDisabled(action: DocumentoActionId, item: DocumentoListItem): boolean {
     return action === 'delete' && item.estado === 'facturada';
   }
@@ -161,7 +170,8 @@ export class DocumentoList {
   }
 
   statusLabel(status: DocumentoListItem['estado']): string {
-    return status === 'facturada' ? 'Facturada' : 'Pendiente';
+    if (status === 'facturada') return 'Facturada';
+    return status === 'parcial' ? 'Facturada parcial' : 'Pendiente';
   }
 
   private emitQuery(patch: Partial<DocumentoListQuery>): void {
